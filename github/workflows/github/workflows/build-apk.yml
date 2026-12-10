@@ -1,0 +1,43 @@
+name: Build BLUZZ APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout BLUZZ
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+
+      - name: Build BLUZZ APK
+        run: |
+          gradle assembleDebug
+
+      - name: Upload BLUZZ APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BLUZZ-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
